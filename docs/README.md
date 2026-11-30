@@ -8,6 +8,7 @@ Bắt đầu từ [README.md](../README.md), rồi theo [CHECKPOINTS.md](../CHEC
 - [S3 — Thiết kế scale](s3-design.md): tám câu hỏi và kiểm tính nhất quán.
 - [Thử thách YOLOX](yolox-challenge.md): phần bonus sau core S1.
 - [Hướng dẫn trực quan offline](../guide/index.html): mô phỏng và gợi ý theo lớp.
+- [Ảnh minh họa hướng dẫn](visual-guide.md): ảnh toàn chiều rộng và link mở ảnh gốc cho từng phần.
 
 Các quy định nộp bài và chấm điểm nằm tại root: [RULES.md](../RULES.md), [RUBRIC.md](../RUBRIC.md), [SUBMISSION.md](../SUBMISSION.md). Bản đồ code nằm trong [src/README.md](../src/README.md), mẫu báo cáo trong [report/individual/](../report/individual/README.md).
 

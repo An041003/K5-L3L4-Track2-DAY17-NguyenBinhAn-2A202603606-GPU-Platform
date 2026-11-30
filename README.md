@@ -55,15 +55,11 @@ flowchart LR
 | **Câu hỏi cốt lõi** | Thời gian thực sự đi đâu? | Thêm "người làm" có nhanh hơn không, và vì sao? | Nếu có 100× người dùng thì làm thế nào? |
 | **Thử thách** | [YOLOX-tiny](docs/yolox-challenge.md): tự dựng môi trường, rồi tối ưu | gloo all-reduce · Ray · Python 3.14t | Nhiều tầng · multi-region · so 2 kiến trúc |
 
-Mở **[guide/index.html](guide/index.html)** trong trình duyệt để xem bản hướng dẫn trực quan: sơ đồ tương tác, mô phỏng và gợi ý theo từng mức.
+Sau khi clone repo, mở file **[guide/index.html](guide/index.html)** trên máy bằng trình duyệt để dùng sơ đồ tương tác, mô phỏng và gợi ý theo từng mức. GitHub hiển thị mã nguồn HTML; bản tương tác chạy từ file local.
 
-[![Hướng dẫn trực quan LAB 17: ba phần và số liệu chuyền giữa chúng](guide/img/cover.png)](guide/index.html)
+[![Hướng dẫn trực quan LAB 17: ba phần và số liệu chuyền giữa chúng](guide/img/cover.png?raw=true)](guide/img/cover.png)
 
-| ① Thời gian một step đi đâu | ② Autoscaler: theo CPU hay theo việc chờ |
-|---|---|
-| ![Mô hình đồ chơi: CPU chuẩn bị, PCIe, GPU tính](guide/img/s1-bottleneck.png) | ![Hàng đợi và số worker của hai policy](guide/img/s2-autoscaler.png) |
-| **② Chia dữ liệu: hai lỗi** (giao diện tối) | **③ Máy tính sizing, copy ra YAML** |
-| ![Mô phỏng chia 6,000 kiện cho 4 process](guide/img/s2-shard-dark.png) | ![Máy tính replicas, L = λW, chi phí](guide/img/s3-sizing.png) |
+[Xem ảnh tổng quan kích thước gốc](guide/img/cover.png). Các ảnh pipeline GPU, autoscaler, chia dữ liệu và sizing nằm trong **[trang minh họa](docs/visual-guide.md)**, mỗi ảnh có đường dẫn mở riêng để đọc chi tiết.
 
 Hướng dẫn chạy offline, không cần cài gì. Phím ← → để lật trang, chọn **Mức 1 / 2 / 3** ở cột trái để mở thêm gợi ý, ☾ để đổi giao diện tối. Trên điện thoại, các trang xếp thành cột dọc.
 
