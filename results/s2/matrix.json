@@ -1,0 +1,45 @@
+{
+  "n": 8,
+  "seconds": {
+    "w1/sequential": 1.9771148999861907,
+    "w1/threads": 2.0695203999930527,
+    "w1/processes": 0.7783226000028662,
+    "w1/async": 2.0894558999862056,
+    "w2/sequential": 1.7296867999830283,
+    "w2/threads": 0.3081314000010025,
+    "w2/processes": 0.6124714000034146,
+    "w2/async": 1.603009899990866,
+    "w3/sequential": 6.987709100008942,
+    "w3/threads": 0.9165536999935284,
+    "w3/processes": 1.175435599987395,
+    "w3/async": 0.9342707000032533
+  },
+  "time": 1796138647.793692,
+  "fingerprint": {
+    "python": "3.12.10",
+    "os": "Windows 11",
+    "machine": "AMD64",
+    "cpu_count": 16,
+    "node_hash": "a1e5fa5586f3",
+    "time": 1796138647.899543,
+    "nvidia_smi": {
+      "name": "NVIDIA T1200 Laptop GPU",
+      "driver": "580.92",
+      "memory": "4096 MiB",
+      "uuid_hash": "d3a110f2b73a"
+    },
+    "torch": "2.9.1+cu126",
+    "torch_cuda": "12.6",
+    "torch_hip": null,
+    "cuda_available": true,
+    "gpu": "NVIDIA T1200 Laptop GPU",
+    "capability": [
+      7,
+      5
+    ],
+    "cudnn": 91002,
+    "mps_available": false
+  },
+  "predictions_sha": "842722b810371028",
+  "predictions_mtime": 1796120632.5098886
+}
