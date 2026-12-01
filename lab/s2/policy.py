@@ -50,15 +50,39 @@ def policy_cpu(obs: Obs, mem: dict) -> int:
 
 
 def policy_queue(obs: Obs, mem: dict) -> int:
-    """TODO (section 2, stage 6): scale on the work that is waiting, not on CPU.
+    """React to backlog and estimated demand, accounting for startup and cooldown."""
+    capacity = max(float(obs.capacity), 1e-9)
+    current = max(MIN_WORKERS, obs.ready + obs.starting)
+    previous = mem.get("previous")
+    rate = 0.0
+    if previous is not None:
+        elapsed = max(1.0, obs.t - previous["t"])
+        if obs.waiting > 0:
+            # Queue growth plus a conservative service estimate gives a demand
+            # estimate without relying on CPU usage or a particular trace shape.
+            service = min(previous["ready"], obs.ready) * capacity
+            observed = max(0.0, service + (obs.waiting - previous["waiting"]) / elapsed)
+            rate = 0.5 * observed + 0.5 * previous["rate"]
+        else:
+            rate = 0.7 * previous["rate"]
+    mem["previous"] = {"t": obs.t, "ready": obs.ready, "waiting": obs.waiting, "rate": rate}
 
-    Things a good answer thinks about (no formula given on purpose):
-      * how much work one worker clears per decision interval
-      * workers that are still starting will help soon, but not now
-      * a burst that lasts less than one cold start
-      * scaling down too eagerly, then paying the cold start again
-    """
-    raise NotImplementedError("TODO: section 2, stage 6")
+    horizon = max(float(DECIDE_EVERY), obs.cold_s)
+    desired = math.ceil((rate + obs.waiting / horizon) / capacity)
+    if obs.waiting > 0:
+        backlog_workers = math.ceil(obs.waiting / (capacity * horizon))
+        desired = max(desired, obs.ready + backlog_workers, current)
+    elif obs.starting:
+        desired = max(desired, current)
+    desired = max(MIN_WORKERS, min(MAX_WORKERS, desired))
+
+    window = max(2.0 * DECIDE_EVERY, obs.cold_s)
+    history = [(t, n) for t, n in mem.get("recommendations", []) if obs.t - t <= window]
+    history.append((obs.t, desired))
+    mem["recommendations"] = history
+    if desired < current:
+        desired = max(desired, max(n for _, n in history), current - 1)
+    return max(MIN_WORKERS, min(MAX_WORKERS, desired))
 
 
 POLICIES = {"cpu": policy_cpu, "queue": policy_queue}
