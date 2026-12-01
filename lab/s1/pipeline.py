@@ -35,7 +35,7 @@ class ParcelImages(torch.utils.data.Dataset):
     def __init__(self, split: str):
         d = np.load(DATA / "cifar10k.npz")
         self.x, self.y = d[f"x_{split}"], d[f"y_{split}"]
-        self.tf = T.Compose([T.ToTensor(), T.Normalize(MEAN, STD)])
+        self.tf = T.ToTensor()
 
     def __len__(self):
         return len(self.y)
@@ -53,14 +53,21 @@ def make_optimizer(model):
     return torch.optim.SGD(model.parameters(), lr=0.05, momentum=0.9, weight_decay=5e-4)
 
 
+def collate_normalized(batch):
+    x, y = torch.utils.data.default_collate(batch)
+    return T.functional.normalize(x, MEAN, STD), y
+
+
 def train_loader():
     return torch.utils.data.DataLoader(ParcelImages("train"), batch_size=BATCH_SIZE,
-                                       shuffle=True, num_workers=NUM_WORKERS)
+                                       shuffle=True, num_workers=NUM_WORKERS,
+                                       collate_fn=collate_normalized)
 
 
 def infer_loader():
     return torch.utils.data.DataLoader(ParcelImages("test"), batch_size=INFER_BATCH,
-                                       shuffle=False, num_workers=NUM_WORKERS)
+                                       shuffle=False, num_workers=NUM_WORKERS,
+                                       collate_fn=collate_normalized)
 
 
 def train_one_epoch(model, opt, loader, device) -> list[float]:
