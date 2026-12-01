@@ -1,0 +1,11 @@
+{
+  "source": "bench_batch_normalize.json",
+  "gpu": "NVIDIA T1200 Laptop GPU",
+  "valid": true,
+  "X_gpu_img_s": 2504.167560839153,
+  "batch": 64,
+  "p50_ms": 12.066249997587875,
+  "p95_ms": 14.829935008310713,
+  "T_cold_s": 0.17668390000471845,
+  "time": 1796138454.1837249
+}
