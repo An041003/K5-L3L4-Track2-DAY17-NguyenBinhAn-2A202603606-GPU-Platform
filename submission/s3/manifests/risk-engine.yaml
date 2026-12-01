@@ -1,0 +1,58 @@
+# DESIGN-ONLY peak profile. Image and /readyz contract must be implemented before deployment.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: risk-engine
+  annotations:
+    lab17/status: design-only-unbuilt-image
+    lab17/readiness-contract: 503 until risk model/rules and version checks initialized
+spec:
+  replicas: 10
+  selector:
+    matchLabels:
+      app: risk-engine
+  template:
+    metadata:
+      labels:
+        app: risk-engine
+    spec:
+      containers:
+      - name: risk-engine
+        image: fin19-design.invalid/risk-engine:cp5-proposal
+        ports:
+        - name: http
+          containerPort: 8080
+        env:
+        - name: DESIGN_ONLY
+          value: 'true'
+        resources:
+          requests:
+            cpu: '2'
+            memory: 2Gi
+          limits:
+            cpu: '2'
+            memory: 2Gi
+        startupProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          periodSeconds: 2
+          failureThreshold: 30
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          periodSeconds: 2
+          failureThreshold: 2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: risk-engine
+spec:
+  selector:
+    app: risk-engine
+  ports:
+  - name: http
+    port: 80
+    targetPort: http

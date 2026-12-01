@@ -1,0 +1,158 @@
+# Student-approved planning configuration; measurements are only under evidence.
+app:
+  name: FIN-19 — AI Agent cảnh báo giao dịch rủi ro và chống lừa đảo
+  one_line: 'MVP Sandbox: đánh giá rủi ro giao dịch, giải thích có cấu trúc và VERIFY
+    qua RAG CPU + Managed LLM; người dùng xác nhận tường minh.'
+load:
+  peak_rps: 100
+  average_rps: 25
+  peak_to_avg: 4
+  peak_hours_per_day: 4
+  offpeak_rps: 10
+  slo_p95_ms: 3000
+  risk_slo_p95_ms: 300
+  agent_slo_p95_ms: 2500
+  verify_slo_p95_ms: 2500
+  verify_e2e_slo_p95_ms: 3000
+  latency_scope: Server-side; exclude human think time; report VERIFY cohort separately,
+    not hidden in aggregate p95
+  availability_target: 0.999
+  current_users: 1
+  target_users: 100
+  current_rps: 1
+  scaling_factor: 100
+  gate:
+    SKIP: 0.8
+    EXPLAIN_ONLY: 0.15
+    VERIFY: 0.05
+  assumption_why: Student-selected 100x stress/capacity scenario, not production metrics;
+    100 simulated active users, 100 RPS peak for 4h/day and 10 RPS for 20h/day give
+    25 RPS daily average.
+tiers:
+- name: risk-engine
+  kind: Deployment
+  bound: cpu
+  load_share: 1
+  per_replica_rps: 15
+  target_util: 0.7
+  replicas_peak: 10
+  replicas_min: 2
+  latency_s: 0.1
+  in_flight: 10.0
+  cold_start_s: 5
+  cold_arrivals: 500
+  scale_signal: schedule
+  gpu:
+    type: none
+    per_replica: 0
+    sharing: none
+  resources:
+    cpu: 2
+    memory: 2Gi
+  capacity_source: student-approved planning assumption; not a separated-tier benchmark
+  request_unit: tier request
+- name: agent-orchestrator
+  kind: Deployment
+  bound: io
+  load_share: 0.2
+  per_replica_rps: 10
+  target_util: 0.7
+  replicas_peak: 3
+  replicas_min: 2
+  latency_s: 0.5
+  in_flight: 10.0
+  cold_start_s: 3
+  cold_arrivals: 60.0
+  scale_signal: schedule
+  gpu:
+    type: none
+    per_replica: 0
+    sharing: none
+  resources:
+    cpu: 1
+    memory: 1Gi
+  capacity_source: student-approved planning assumption; not a separated-tier benchmark
+  request_unit: tier request
+- name: rag-cpu
+  kind: Deployment
+  bound: cpu
+  load_share: 0.05
+  per_replica_rps: 4
+  target_util: 0.7
+  replicas_peak: 2
+  replicas_min: 2
+  latency_s: 0.25
+  in_flight: 1.25
+  cold_start_s: 15
+  cold_arrivals: 75.0
+  scale_signal: schedule
+  gpu:
+    type: none
+    per_replica: 0
+    sharing: none
+  resources:
+    cpu: 4
+    memory: 8Gi
+  capacity_source: student-approved planning assumption; not a separated-tier benchmark
+  request_unit: VERIFY case (one retrieval)
+managed_llm:
+  provider: Google Gemini managed API
+  model: Gemini 3.5 Flash-Lite
+  pricing_tier: Standard
+  peak_calls_s: 5
+  calls_per_verify: 1
+  calls_per_day: 108000
+  retrievals_per_verify: 1
+  mean_input_tokens: 1000
+  mean_output_tokens: 300
+  input_usd_per_million: 0.3
+  output_usd_per_million: 2.5
+  peak_rpm: 300
+  planned_rpm_with_util_headroom: 429
+  peak_input_tpm: 300000
+  planned_input_tpm_with_util_headroom: 428572
+  current_runtime_daily_cap: 50
+  runtime_cap_changed: false
+  quota_and_latency_verified: false
+  retry_cost_included: false
+evidence:
+  from_s1:
+    X_gpu_img_s: 2504.167560839153
+    T_cold_s: 0.17668390000471845
+  from_s2:
+    queue_policy_p95_wait_s: 2
+    cpu_policy_p95_wait_s: 120
+  scope: S1 ResNet-18 image throughput/cold and S2 simulator waits; not LLM throughput
+    or FIN-19 SLO proof.
+cost:
+  gpu_hour_usd: 0
+  gpu_hours_per_day_min: 0
+  gpu_hours_per_day_peak: 0
+  usd_per_1k_requests: 0.06638888888888889
+  root_requests_per_day: 2160000
+  provider_calls_per_day: 108000
+  provider_usd_per_call: 0.00105
+  provider_usd_per_day: 113.4
+  infra_budget_usd_per_day: 30
+  total_planned_usd_per_day: 143.4
+  cost_basis: Approved token assumptions + reference API rates + infrastructure budget;
+    no cloud quote/bill or actual spend. Excludes retries, price changes, taxes and
+    over-budget infrastructure.
+  price_reference: https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite
+  price_reference_checked_on: '2026-12-01'
+failure_modes:
+- what: Assessment cũ sau khi thay đổi nháp giao dịch
+  detect: draft_version/assessment_version mismatch hoặc assessment hết TTL
+  respond: Invalidate assessment cũ, kiểm owner/version/TTL và đánh giá lại trước
+    confirm; LLM không commit giao dịch
+- what: Managed provider timeout hoặc HTTP 429 khi VERIFY bắt buộc
+  detect: timeout rate, HTTP 429 rate, pending VERIFY age và quota remaining
+  respond: Timeout và bounded retry trong deadline/budget; fallback trạng thái cần
+    xác minh, không tự bỏ qua VERIFY hoặc xác nhận giao dịch
+- what: RAG dùng KB sai phiên bản hoặc release chưa duyệt
+  detect: release manifest/approval/version mismatch khi load hoặc retrieval
+  respond: Pin approved version, readiness=false khi không hợp lệ; rollback bản đã
+    duyệt, dừng trả lời phụ thuộc KB lỗi
+implementation_status: 'DESIGN-ONLY: no deployment, no live provider calls, no FIN-19
+  code/config changes; peak manifests use proposed unbuilt images and planned readiness
+  contracts.'

@@ -1,0 +1,65 @@
+# DESIGN-ONLY peak profile. Image and /readyz contract must be implemented before deployment.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rag-cpu
+  annotations:
+    lab17/status: design-only-unbuilt-image
+    lab17/readiness-contract: 503 until model/index loaded and approved KB release/version
+      verified
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: rag-cpu
+  template:
+    metadata:
+      labels:
+        app: rag-cpu
+    spec:
+      containers:
+      - name: rag-cpu
+        image: fin19-design.invalid/rag-cpu:cp5-proposal
+        ports:
+        - name: http
+          containerPort: 8080
+        env:
+        - name: DESIGN_ONLY
+          value: 'true'
+        - name: OMP_NUM_THREADS
+          value: '4'
+        - name: MODEL_ID
+          value: BAAI/bge-m3
+        - name: MODEL_REVISION
+          value: 5617a9f61b028005a4858fdac845db406aefb181
+        resources:
+          requests:
+            cpu: '4'
+            memory: 8Gi
+          limits:
+            cpu: '4'
+            memory: 8Gi
+        startupProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          periodSeconds: 2
+          failureThreshold: 30
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          periodSeconds: 2
+          failureThreshold: 2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rag-cpu
+spec:
+  selector:
+    app: rag-cpu
+  ports:
+  - name: http
+    port: 80
+    targetPort: http

@@ -1,0 +1,59 @@
+# DESIGN-ONLY peak profile. Image and /readyz contract must be implemented before deployment.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-orchestrator
+  annotations:
+    lab17/status: design-only-unbuilt-image
+    lab17/readiness-contract: 503 until local dependencies and version checks initialized;
+      provider status monitored separately
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: agent-orchestrator
+  template:
+    metadata:
+      labels:
+        app: agent-orchestrator
+    spec:
+      containers:
+      - name: agent-orchestrator
+        image: fin19-design.invalid/agent-orchestrator:cp5-proposal
+        ports:
+        - name: http
+          containerPort: 8080
+        env:
+        - name: DESIGN_ONLY
+          value: 'true'
+        resources:
+          requests:
+            cpu: '1'
+            memory: 1Gi
+          limits:
+            cpu: '1'
+            memory: 1Gi
+        startupProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          periodSeconds: 2
+          failureThreshold: 30
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          periodSeconds: 2
+          failureThreshold: 2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-orchestrator
+spec:
+  selector:
+    app: agent-orchestrator
+  ports:
+  - name: http
+    port: 80
+    targetPort: http
