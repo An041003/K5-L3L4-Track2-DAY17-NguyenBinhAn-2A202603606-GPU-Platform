@@ -1,0 +1,19 @@
+{
+  "python": "3.12.10",
+  "os": "Windows 11",
+  "machine": "AMD64",
+  "cpu_count": 16,
+  "node_hash": "a1e5fa5586f3",
+  "time": 1796119794.4890368,
+  "nvidia_smi": {
+    "name": "NVIDIA T1200 Laptop GPU",
+    "driver": "580.92",
+    "memory": "4096 MiB",
+    "uuid_hash": "d3a110f2b73a"
+  },
+  "torch": null,
+  "spawn_ok": true,
+  "io_ok": true,
+  "py_ok": true,
+  "suggested_n_workers": 8
+}
